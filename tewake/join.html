@@ -16,13 +16,20 @@
 <div id="invite" hidden>
   <p class="lead">てわけのグループに招待されています</p>
 
-  <div class="card">
+  <div class="card" id="has-app">
     <p><a class="button" id="open-app">アプリで開く</a></p>
-    <p>アプリをお持ちでない方は、<a id="app-store">てわけの案内ページ</a>をご覧ください。インストールしたら、この招待リンクをもう一度開いてください。</p>
+    <p>アプリをお持ちでない方は、<a id="store">てわけの案内ページ</a>からインストールしてください。インストールしたら、この招待リンクをもう一度開いてください。</p>
   </div>
 
-  <h2>アプリが開かないとき</h2>
-  <p>LINEの中で開いたときは、メニューからSafariで開き、「アプリで開く」を押してください。</p>
+  <div class="card" id="no-android" hidden>
+    <p><strong>Android 版のてわけは、まだありません</strong></p>
+    <p>今は iPhone で使えます。iPhone をお持ちの方は、この招待リンクを iPhone で開いてください。</p>
+  </div>
+
+  <div id="trouble">
+    <h2>アプリが開かないとき</h2>
+    <p>LINEの中で開いたときは、メニューから<span id="browser">Safari</span>で開き、「アプリで開く」を押してください。</p>
+  </div>
 </div>
 
 <div class="card" id="invalid-invite" hidden>
@@ -39,14 +46,25 @@
 </main>
 <script>
   const APP_STORE_URL = "https://apps.apple.com/jp/app/id6838603290";
+  // Google Play で公開したら、ストアの URL を入れる。空のあいだは「まだありません」と出す。
+  const PLAY_STORE_URL = "";
+  const isAndroid = /Android/i.test(navigator.userAgent);
   const codes = new URLSearchParams(window.location.search).getAll("c");
 
   if (codes.length === 1 && /^[A-Za-z0-9]{22,64}$/.test(codes[0])) {
     document.getElementById("open-app").href = "tewake://join?c=" + codes[0];
 
-    const appStoreLink = document.getElementById("app-store");
-    appStoreLink.href = APP_STORE_URL;
-    appStoreLink.textContent = APP_STORE_URL === "./" ? "てわけの案内ページ" : "App Store";
+    const storeLink = document.getElementById("store");
+    storeLink.href = isAndroid ? PLAY_STORE_URL : APP_STORE_URL;
+    storeLink.textContent = isAndroid ? "Google Play" : "App Store";
+
+    if (isAndroid) {
+      const released = PLAY_STORE_URL !== "";
+      document.getElementById("browser").textContent = "Chrome などのブラウザ";
+      document.getElementById("has-app").hidden = !released;
+      document.getElementById("trouble").hidden = !released;
+      document.getElementById("no-android").hidden = released;
+    }
 
     document.getElementById("invite").hidden = false;
   } else {
